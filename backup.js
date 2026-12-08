@@ -427,9 +427,6 @@ window.AppPages.backup = (function () {
         <div class="card-header">
           <div>
             <div class="card-title">📥 Backup toàn bộ dữ liệu về máy bằng file Excel (.xlsx)</div>
-            <div class="text-muted" style="font-size:12.5px;margin-top:2px;">
-              1 file Excel gồm đầy đủ các sheet: <strong>ThucDon</strong>, <strong>CongThucMon</strong>, <strong>KhoHang</strong>, <strong>HoaDon</strong>, <strong>ChiTietHoaDon</strong>, <strong>PhieuNhapKho</strong>, <strong>PhieuKiemKho</strong> và <strong>SoDoBan</strong>.
-            </div>
           </div>
           <span class="badge ${meta.lastBackupAt ? "badge-success" : "badge-warning"}">
             ${meta.lastBackupAt ? `Backup gần nhất: ${Utils.formatDateTime(meta.lastBackupAt)}` : "Chưa từng backup"}
@@ -437,7 +434,7 @@ window.AppPages.backup = (function () {
         </div>
 
         <button class="btn btn-primary btn-lg" onclick="AppPages.backup.exportFullExcel()">
-          ⬇️ Tải file Excel Backup tổng hợp (Thực đơn + Kho hàng + Hóa đơn)
+          ⬇️ Tải file Excel Backup tổng hợp
         </button>
 
         <div class="backup-option-grid">
@@ -463,9 +460,6 @@ window.AppPages.backup = (function () {
         <div class="card-header">
           <div>
             <div class="card-title">📤 Khôi phục (Nhập) dữ liệu từ file Excel đã backup</div>
-            <div class="text-muted" style="font-size:12.5px;margin-top:2px;">
-              Chọn lại file <code>.xlsx</code> đã xuất từ hệ thống (hoặc file Excel đúng tên sheet <code>ThucDon</code>, <code>KhoHang</code>, <code>HoaDon</code>) để nạp lại dữ liệu.
-            </div>
           </div>
         </div>
 
@@ -491,8 +485,7 @@ window.AppPages.backup = (function () {
   }
 
   return {
-    title: "Backup & Khôi phục Excel",
-    subtitle: "Sao lưu thực đơn, kho hàng, hóa đơn về máy tính bằng file Excel (.xlsx)",
+    title: "Backup Excel",
     render,
     exportFullExcel,
     exportSingleExcel,

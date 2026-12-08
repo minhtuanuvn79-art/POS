@@ -90,12 +90,10 @@ window.AppPages.settings = (function () {
                 <input id="set-keepAwake" type="checkbox" ${s.keepScreenAwake !== false ? "checked" : ""} />
                 ☀️ Luôn giữ sáng màn hình khi mở trang bán hàng
               </label>
-              <div class="form-hint" style="margin-top:2px;">Ngăn điện thoại/máy tính bảng tự tắt màn hình trong lúc bán hàng. Bạn cũng có thể bật/tắt nhanh trên thanh trên cùng.</div>
             </div>
             <div class="form-group">
               <label class="form-label">Tiền quỹ đầu ca mặc định (đ)</label>
               <input id="set-shiftFloat" type="number" min="0" step="1000" class="input" value="${s.defaultShiftFloat || 0}" />
-              <div class="form-hint">Dùng để đối soát két trong Báo cáo cuối ngày</div>
             </div>
             <div class="form-group">
               <label class="form-label">Phí giao hàng mặc định (đ)</label>
@@ -112,7 +110,6 @@ window.AppPages.settings = (function () {
             <div class="form-group full">
               <label class="form-label">Tên chủ tài khoản (không dấu)</label>
               <input id="set-bankOwner" class="input" value="${Utils.escapeHtml(s.bankOwner)}" placeholder="VD: NGUYEN VAN A" />
-              <div class="form-hint">Khi điền đủ thông tin ngân hàng, trang Bán hàng sẽ tự sinh mã QR đúng số tiền đơn.</div>
             </div>
           </div>
         </div>
@@ -127,20 +124,17 @@ window.AppPages.settings = (function () {
           <div class="card-title text-danger">⚠️ Quản lí bộ nhớ trình duyệt</div>
           <span class="badge badge-neutral">Đang sử dụng: ${usageKB} KB</span>
         </div>
-        <p class="text-muted" style="margin-bottom:12px;">
-          Toàn bộ dữ liệu được lưu cục bộ trên trình duyệt máy này (<code>localStorage</code>). Bạn nên định kỳ vào trang <strong>Backup Excel</strong> để tải bản sao lưu về máy tính.
-        </p>
         <div class="toolbar-group">
-          <button class="btn btn-outline" onclick="App.navigate('backup')">📥 Đi tới trang Backup Excel</button>
-          <button class="btn btn-danger" onclick="AppPages.settings.resetAllData()">🗑️ Xóa sạch toàn bộ dữ liệu</button>
+          <button class="btn btn-soft" onclick="App.triggerInstallApp()">📲 Cài ứng dụng lên ĐT</button>
+          <button class="btn btn-outline" onclick="App.navigate('backup')">📥 Backup Excel</button>
+          <button class="btn btn-danger" onclick="AppPages.settings.resetAllData()">🗑️ Xóa sạch dữ liệu</button>
         </div>
       </div>
     `;
   }
 
   return {
-    title: "Cài đặt hệ thống",
-    subtitle: "Thông tin quán, danh mục món & mã QR chuyển khoản",
+    title: "Cài đặt",
     render,
     saveSettings,
     resetAllData

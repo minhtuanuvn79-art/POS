@@ -141,7 +141,6 @@ window.AppPages.invoices = (function () {
         ? `<div class="empty-state">
             <div class="empty-icon">🗂️</div>
             <div class="empty-title">Chưa có hóa đơn nào</div>
-            <div class="empty-desc">Khi bạn thanh toán đơn hàng tại quầy bán hàng, hóa đơn sẽ tự động lưu tại đây.</div>
             <button class="btn btn-primary" onclick="App.navigate('pos')">Đi tới trang bán hàng</button>
           </div>`
         : `<div class="card">
@@ -186,8 +185,7 @@ window.AppPages.invoices = (function () {
   }
 
   return {
-    title: "Quản lí hóa đơn",
-    subtitle: "Tra cứu, xem chi tiết hoặc hủy hóa đơn",
+    title: "Hóa đơn",
     render,
     viewDetail,
     cancelInvoice,

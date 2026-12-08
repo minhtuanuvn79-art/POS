@@ -183,7 +183,7 @@ window.P2P = (function () {
       if (isOnline) {
         topBtn.classList.remove("hidden");
         topBtn.classList.add("online");
-        topBtn.textContent = `📡 ${count} máy phụ`;
+        topBtn.textContent = `📡 ${count}`;
       } else if (hostState.status === "starting") {
         topBtn.classList.remove("hidden");
         topBtn.classList.remove("online");
@@ -800,7 +800,6 @@ window.P2P = (function () {
         <div class="empty-state">
           <div class="empty-icon">🪑</div>
           <div class="empty-title">Máy chính chưa tạo sơ đồ bàn</div>
-          <div class="empty-desc">Hãy bảo chủ quán / thu ngân tạo bàn trong mục "Thiết lập sơ đồ bàn" trên Máy chính, danh sách bàn sẽ tự hiện lên đây ngay lập tức.</div>
         </div>
       `;
     }
@@ -945,12 +944,6 @@ window.P2P = (function () {
             ` : ""}
           </div>
 
-          ${!selectedTable ? `
-            <div class="card" style="margin-bottom:12px;background:var(--warning-soft);border-color:#fde68a;color:#92400e;font-size:13px;">
-              👆 Hãy chọn một bàn ở ô phía trên hoặc quay lại tab <strong>🪑 Sơ đồ bàn</strong> để bấm chọn bàn cần gọi món.
-            </div>
-          ` : ""}
-
           ${filteredMenu.length === 0
             ? `<div class="empty-state"><div class="empty-title">Không có món nào</div></div>`
             : `<div class="pos-menu-grid ${animClass}">
@@ -1013,7 +1006,7 @@ window.P2P = (function () {
 
           <div class="pos-cart-items">
             ${staffState.draftItems.length === 0
-              ? `<div class="text-center text-muted" style="padding:28px 10px;font-size:13px;">Bấm vào các món bên trái để thêm vào đơn gửi về Máy chính.</div>`
+              ? `<div class="text-center text-muted" style="padding:20px 10px;font-size:13px;">Chưa chọn món.</div>`
               : staffState.draftItems.map((d, idx) => `
                 <div class="cart-row">
                   <div class="cart-row-top">
@@ -1042,9 +1035,6 @@ window.P2P = (function () {
             <button class="btn btn-primary btn-lg btn-block" onclick="P2P.staffSubmitOrder()" ${!selectedTable || !staffState.draftItems.length || staffState.sending ? "disabled" : ""}>
               ${staffState.sending ? "⏳ Đang gửi về Máy chính..." : `📤 Gửi đơn về Máy chính (${draftTotalQty} món)`}
             </button>
-            <div class="text-muted text-center" style="font-size:11.5px;margin-top:6px;">
-              Máy phụ chỉ gửi order món • Thanh toán & quản lí thực hiện trên Máy chính
-            </div>
           </div>
         </aside>
       </div>
@@ -1080,7 +1070,8 @@ window.P2P = (function () {
           </div>
         </div>
         <div class="topbar-right">
-          <button type="button" class="wake-btn" id="staff-wake-btn" onclick="App.toggleWakeLock()">☀️ Luôn sáng</button>
+          <button type="button" class="install-btn hidden" id="staff-install-btn" onclick="App.triggerInstallApp()">📲 Cài app</button>
+          <button type="button" class="wake-btn" id="staff-wake-btn" onclick="App.toggleWakeLock()">☀️ Sáng</button>
           ${!isConnected && staffState.roomCode ? `<button class="btn btn-soft btn-sm" onclick="P2P.connectStaffToHost()">🔄 Thử lại</button>` : ""}
           <button class="btn btn-outline btn-sm" onclick="P2P.exitStaffMode()">Thoát</button>
         </div>
@@ -1110,9 +1101,6 @@ window.P2P = (function () {
             <button class="btn btn-primary btn-lg btn-block" onclick="P2P.connectStaffToHost()" ${staffState.status === "connecting" ? "disabled" : ""}>
               ${staffState.status === "connecting" ? "⏳ Đang kết nối Máy chính..." : "🔗 Kết nối ngay"}
             </button>
-            <div class="form-hint" style="margin-top:10px;">
-              Hoặc dùng camera điện thoại quét thẳng mã QR đang hiện trong mục <strong>📡 Kết nối máy phụ</strong> trên Máy chính.
-            </div>
           </div>
         ` : `
           <div class="toolbar" style="margin-bottom:12px;">
@@ -1133,6 +1121,9 @@ window.P2P = (function () {
     if (window.App && window.App.updateWakeButtonUI) {
       window.App.updateWakeButtonUI();
     }
+    if (window.App && window.App.updateInstallButtonsUI) {
+      window.App.updateInstallButtonsUI();
+    }
     if (isConnected && staffState.tab === "order") {
       bindStaffSwipeEvents();
     }
@@ -1149,8 +1140,7 @@ window.P2P = (function () {
   // TRANG QUẢN LÍ KẾT NỐI MÁY PHỤ TRÊN MÁY CHÍNH (AppPages.connect)
   // =========================================================================
   window.AppPages.connect = {
-    title: "Kết nối máy phụ (P2P 0đ)",
-    subtitle: "Cho điện thoại nhân viên quét QR để xem bàn & order món trực tiếp về Máy chính",
+    title: "Máy phụ",
     render() {
       const code = ensureRoomCode();
       const joinUrl = buildJoinUrl(code);
@@ -1164,7 +1154,6 @@ window.P2P = (function () {
             <div class="card-header">
               <div>
                 <div class="card-title">📡 Máy chính (Thu ngân / Chủ quán)</div>
-                <div class="form-hint">Kết nối trực tiếp máy-với-máy, 0đ trọn đời, không cần thuê server hay CSDL</div>
               </div>
               <span class="badge ${isOnline ? "badge-success" : isStarting ? "badge-info" : hostState.status === "error" ? "badge-danger" : "badge-neutral"}">
                 ${isOnline ? "🟢 Đang phát kết nối" : isStarting ? "🟡 Đang khởi tạo..." : hostState.status === "error" ? "🔴 Lỗi kết nối" : "⚪ Đang tắt"}
@@ -1179,7 +1168,7 @@ window.P2P = (function () {
 
             <div class="toolbar-group" style="margin-bottom:14px;">
               ${!isOnline && !isStarting ? `
-                <button class="btn btn-primary btn-lg" onclick="P2P.startHost(false)">▶️ Bật phát kết nối cho Máy phụ</button>
+                <button class="btn btn-primary" onclick="P2P.startHost(false)">▶️ Bật phát kết nối</button>
               ` : `
                 <button class="btn btn-danger" onclick="P2P.stopHost()">⏹️ Tắt phát kết nối</button>
               `}
@@ -1192,9 +1181,6 @@ window.P2P = (function () {
 
               ${joinUrl ? `
                 <img src="${buildQrImageUrl(joinUrl)}" alt="QR kết nối máy phụ" style="width:210px;height:210px;border-radius:12px;border:1px solid var(--border);background:#fff;padding:6px;" />
-                <div class="text-muted" style="font-size:12px;margin-top:8px;">
-                  Dùng camera điện thoại nhân viên quét mã QR này để mở thẳng giao diện <strong>Order Máy phụ</strong>
-                </div>
                 <div style="margin-top:10px;">
                   <button class="btn btn-soft btn-sm" onclick="P2P.copyJoinLink()">📋 Copy đường link kết nối</button>
                 </div>
@@ -1210,15 +1196,10 @@ window.P2P = (function () {
             <div class="card">
               <div class="card-header">
                 <div class="card-title">📱 Máy phụ đang kết nối (${clients.length})</div>
-                <button class="btn btn-outline btn-sm" onclick="P2P.enterStaffMode('')">Chuyển máy này sang Máy phụ →</button>
-              </div>
-              <div class="text-muted" style="font-size:12.5px;margin-bottom:10px;">
-                Phân quyền cố định: Máy phụ <strong>CHỈ xem được sơ đồ bàn, món trong bàn và gửi order món</strong> — không thể tính tiền, xóa đơn hay xem doanh thu/kho.
+                <button class="btn btn-outline btn-sm" onclick="P2P.enterStaffMode('')">Chế độ Máy phụ</button>
               </div>
               ${clients.length === 0
-                ? `<div class="text-center text-muted" style="padding:24px 10px;border:1px dashed var(--border);border-radius:10px;">
-                     ${isOnline ? "Chưa có điện thoại nhân viên nào kết nối. Hãy quét mã QR bên trái." : "Hãy bấm <strong>Bật phát kết nối</strong> trước để máy phụ có thể tham gia."}
-                   </div>`
+                ? `<div class="text-center text-muted" style="padding:18px 10px;border:1px dashed var(--border);border-radius:10px;">Chưa có máy phụ kết nối.</div>`
                 : `<div class="table-wrap">
                     <table class="data-table">
                       <thead><tr><th>Nhân viên</th><th>Kết nối lúc</th><th class="text-center">Đơn đã gửi</th><th class="text-right">Thao tác</th></tr></thead>

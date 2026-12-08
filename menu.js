@@ -56,9 +56,7 @@ window.AppPages.menu = (function () {
           <div class="recipe-header">
             <div class="font-bold">⚖️ Công thức định lượng nguyên liệu (Tự trừ kho khi bán)</div>
           </div>
-          <div class="text-muted" style="font-size:12.5px;margin-bottom:8px;">
-            Kho hàng đang trống nên chưa thể chọn nguyên liệu (vd: Gạo/Cơm, Dầu ăn, Thịt, Đường...). Hãy thêm nguyên liệu vào Kho hàng trước rồi quay lại gán công thức nhé.
-          </div>
+          <div class="text-muted" style="font-size:12.5px;margin-bottom:8px;">Kho đang trống.</div>
           <button type="button" class="btn btn-outline btn-sm" onclick="App.closeModal(); App.navigate('inventory')">📦 Sang trang Kho hàng thêm nguyên liệu</button>
         </div>
       `;
@@ -68,9 +66,7 @@ window.AppPages.menu = (function () {
     let totalRecipeCost = 0;
 
     const rowsHtml = state.draftRecipe.length === 0
-      ? `<div class="text-muted" style="font-size:12.5px;padding:8px 0;">
-           Chưa có nguyên liệu nào. Gõ tên vào ô tìm kiếm bên trên rồi bấm chọn hoặc nhấn <strong>Enter</strong> (vd: gõ <em>gao</em>, <em>dau an</em>).
-         </div>`
+      ? `<div class="text-muted" style="font-size:12px;padding:6px 0;">Chưa có nguyên liệu.</div>`
       : state.draftRecipe.map((row, idx) => {
           const inv = invMap.get(row.invId);
           if (!inv) return "";
@@ -105,7 +101,6 @@ window.AppPages.menu = (function () {
         <div class="recipe-header">
           <div>
             <div class="font-bold">⚖️ Công thức định lượng cho 1 phần bán (Tự động trừ kho)</div>
-            <div class="form-hint">Hỗ trợ tự quy đổi: <strong>g / lạng ↔ kg</strong> và <strong>ml ↔ lít</strong></div>
           </div>
         </div>
 
@@ -311,7 +306,7 @@ window.AppPages.menu = (function () {
             <input id="m-code" class="input" placeholder="Tự tạo nếu để trống" value="${Utils.escapeHtml(item ? item.code : "")}" />
           </div>
           <div class="form-group">
-            <label class="form-label">Danh mục (Gõ để tìm nhanh hoặc tạo mới)</label>
+            <label class="form-label">Danh mục</label>
             <div class="search-picker">
               <input id="m-category" class="input" autocomplete="off" placeholder="🔍 Gõ tên danh mục..." value="${Utils.escapeHtml(defaultCat)}"
                 onfocus="AppPages.menu.openCatDropdown()"
@@ -332,7 +327,7 @@ window.AppPages.menu = (function () {
             <input id="m-price" type="number" min="0" step="1000" class="input" required placeholder="VD: 35000" value="${item ? item.price : ""}" />
           </div>
           <div class="form-group">
-            <label class="form-label">Giá vốn (VNĐ - tự tính hoặc nhập tay)</label>
+            <label class="form-label">Giá vốn (VNĐ)</label>
             <input id="m-cost" type="number" min="0" step="100" class="input" placeholder="VD: 15000" value="${item ? (item.cost || 0) : ""}" />
           </div>
 
@@ -341,7 +336,7 @@ window.AppPages.menu = (function () {
           </div>
 
           <div class="form-group full">
-            <label class="form-label">Hình ảnh món (Dán link ảnh HOẶC chọn từ máy)</label>
+            <label class="form-label">Hình ảnh</label>
             <input id="m-image-url" class="input" placeholder="https://... (để trống nếu không cần ảnh)" value="${Utils.escapeHtml(item && item.image && !item.image.startsWith("data:") ? item.image : "")}" oninput="AppPages.menu.previewUrl(this.value)" />
             <div style="display:flex;align-items:center;gap:10px;margin-top:6px;">
               <input type="file" accept="image/*" onchange="AppPages.menu.handleImageUpload(this)" />
@@ -596,7 +591,6 @@ window.AppPages.menu = (function () {
         ? `<div class="empty-state">
             <div class="empty-icon">🍜</div>
             <div class="empty-title">Thực đơn chưa có món nào</div>
-            <div class="empty-desc">Thêm món ăn, nước uống và gắn công thức định lượng (gram, ml...) để hệ thống tự động trừ kho nguyên liệu khi bán.</div>
             <button class="btn btn-primary" onclick="AppPages.menu.openFormModal()">+ Thêm món đầu tiên ngay</button>
           </div>`
         : `<div class="card">
@@ -667,7 +661,6 @@ window.AppPages.menu = (function () {
         <div class="empty-state">
           <div class="empty-icon">⚖️</div>
           <div class="empty-title">Chưa có món nào được cài công thức định lượng</div>
-          <div class="empty-desc">Hãy sang tab "Danh sách thực đơn", bấm "Sửa / Công thức" ở từng món và thêm định lượng (gram, ml...) trước để sử dụng bảng tính nháp nguyên liệu.</div>
           <button class="btn btn-primary" onclick="AppPages.menu.setTab('list')">← Quay lại cài công thức món</button>
         </div>
       `;
@@ -684,7 +677,6 @@ window.AppPages.menu = (function () {
           <div class="card-header">
             <div>
               <div class="card-title">1. Nhập số phần dự kiến bán / nấu</div>
-              <div class="form-hint">Ví dụ nhập 50 phần cơm chiên → tự quy đổi ra kg gạo, lít dầu ăn cần dùng</div>
             </div>
             <button class="btn btn-outline btn-sm" onclick="AppPages.menu.clearPlan()">Đặt lại 0</button>
           </div>
@@ -718,7 +710,7 @@ window.AppPages.menu = (function () {
             <button class="btn btn-outline btn-sm" onclick="AppPages.menu.exportPlanExcel()" ${!planRows.length ? "disabled" : ""}>📥 Xuất Excel</button>
           </div>
           ${planRows.length === 0
-            ? `<div class="text-center text-muted" style="padding:36px 12px;">Nhập số phần ở bảng bên trái để xem tổng lượng nguyên liệu cần dùng và lượng còn thiếu so với kho.</div>`
+            ? `<div class="text-center text-muted" style="padding:24px 12px;">Chưa nhập số phần.</div>`
             : `<div class="table-wrap">
                 <table class="data-table">
                   <thead>
@@ -755,16 +747,15 @@ window.AppPages.menu = (function () {
   function render() {
     document.getElementById("main-content").innerHTML = `
       <div class="pos-subtabs">
-        <button class="pos-subtab ${state.tab === "list" ? "active" : ""}" onclick="AppPages.menu.setTab('list')">🍜 Danh sách thực đơn & Công thức</button>
-        <button class="pos-subtab ${state.tab === "calc" ? "active" : ""}" onclick="AppPages.menu.setTab('calc')">🧮 Tính nháp nguyên liệu theo số phần</button>
+        <button class="pos-subtab ${state.tab === "list" ? "active" : ""}" onclick="AppPages.menu.setTab('list')">🍜 Thực đơn</button>
+        <button class="pos-subtab ${state.tab === "calc" ? "active" : ""}" onclick="AppPages.menu.setTab('calc')">🧮 Tính nguyên liệu</button>
       </div>
       ${state.tab === "list" ? renderListTab() : renderCalcTab()}
     `;
   }
 
   return {
-    title: "Thực đơn & Công thức món",
-    subtitle: "Quản lí món ăn, tìm kiếm nhanh nguyên liệu cài công thức & dự trù đi chợ",
+    title: "Thực đơn",
     render,
     openFormModal,
     openRecipeDropdown,

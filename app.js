@@ -1,11 +1,98 @@
 /* ==========================================================================
-   APP.JS - ĐIỀU HƯỚNG CÁC TRANG, MODAL DÙNG CHUNG & GIỮ SÁNG MÀN HÌNH (WAKE LOCK)
+   APP.JS - ĐIỀU HƯỚNG, MODAL, GIỮ SÁNG MÀN HÌNH & CÀI ĐẶT ỨNG DỤNG (PWA)
    ========================================================================== */
 window.App = (function () {
   let currentPage = "pos";
   let wakeLockSentinel = null;
   let wakeLockSupported = typeof navigator !== "undefined" && "wakeLock" in navigator;
-  let waitingGestureForWake = false;
+  let deferredInstallPrompt = null;
+
+  function isStandaloneMode() {
+    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true;
+  }
+
+  function isIosDevice() {
+    return /iphone|ipad|ipod/i.test(navigator.userAgent || "");
+  }
+
+  function updateInstallButtonsUI() {
+    const btns = [
+      document.getElementById("install-app-btn"),
+      document.getElementById("staff-install-btn")
+    ].filter(Boolean);
+
+    const installed = isStandaloneMode();
+    const canShow = !installed && (Boolean(deferredInstallPrompt) || isIosDevice());
+
+    btns.forEach((btn) => {
+      btn.classList.toggle("hidden", !canShow);
+    });
+  }
+
+  async function triggerInstallApp() {
+    if (isStandaloneMode()) {
+      Utils.toast("Đã cài đặt dạng ứng dụng", "success");
+      return;
+    }
+
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      try {
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          Utils.toast("Đang cài ứng dụng lên màn hình chính...", "success");
+        }
+      } catch (_) {}
+      deferredInstallPrompt = null;
+      updateInstallButtonsUI();
+      return;
+    }
+
+    if (isIosDevice()) {
+      openModal({
+        title: "📲 Cài ứng dụng trên iPhone / iPad",
+        body: `
+          <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
+            <div><strong>Bước 1:</strong> Mở bằng trình duyệt <strong>Safari</strong>, bấm nút <strong>Chia sẻ (⎋)</strong> ở thanh dưới.</div>
+            <div><strong>Bước 2:</strong> Kéo xuống chọn <strong>"Thêm vào MH chính"</strong> → bấm <strong>Thêm</strong>.</div>
+          </div>
+        `,
+        footer: `<button class="btn btn-primary" onclick="App.closeModal()">Đã hiểu</button>`
+      });
+      return;
+    }
+
+    openModal({
+      title: "📲 Cài đặt thành ứng dụng",
+      body: `
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:14px;">
+          <div>Bấm menu trình duyệt (<strong>⋮</strong>) ở góc trên → chọn <strong>"Cài đặt ứng dụng"</strong> hoặc <strong>"Thêm vào màn hình chính"</strong>.</div>
+        </div>
+      `,
+      footer: `<button class="btn btn-primary" onclick="App.closeModal()">Đóng</button>`
+    });
+  }
+
+  function setupPWA() {
+    if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      updateInstallButtonsUI();
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      updateInstallButtonsUI();
+      Utils.toast("Đã cài đặt ứng dụng thành công!", "success");
+    });
+
+    updateInstallButtonsUI();
+  }
 
   function updateWakeButtonUI() {
     const btns = [
@@ -18,23 +105,19 @@ window.App = (function () {
     btns.forEach((btn) => {
       if (!wakeLockSupported) {
         btn.className = "wake-btn unsupported";
-        btn.textContent = "☀️ Giữ sáng (N/A)";
-        btn.title = "Trình duyệt này chưa hỗ trợ tự giữ sáng màn hình (nên dùng Chrome/Safari mới nhất)";
+        btn.textContent = "☀️";
         return;
       }
 
       if (enabled && wakeLockSentinel && !wakeLockSentinel.released) {
         btn.className = "wake-btn active";
-        btn.textContent = "☀️ Đang giữ sáng";
-        btn.title = "Màn hình đang được giữ luôn sáng để không tắt khi bán hàng (bấm để tắt)";
+        btn.textContent = "☀️ Sáng";
       } else if (enabled) {
         btn.className = "wake-btn pending";
-        btn.textContent = "☀️ Chạm giữ sáng";
-        btn.title = "Chế độ giữ sáng đang bật - chạm vào màn hình để kích hoạt";
+        btn.textContent = "☀️ Sáng";
       } else {
         btn.className = "wake-btn";
-        btn.textContent = "🌙 Tắt giữ sáng";
-        btn.title = "Bấm để bật chế độ giữ màn hình luôn sáng";
+        btn.textContent = "🌙 Tắt";
       }
     });
   }
@@ -46,11 +129,10 @@ window.App = (function () {
       updateWakeButtonUI();
       return false;
     }
-    if (!wakeLockSupported) {
+    if (!wakeLockSupported || document.visibilityState !== "visible") {
       updateWakeButtonUI();
       return false;
     }
-    if (document.visibilityState !== "visible") return false;
     if (wakeLockSentinel && !wakeLockSentinel.released) {
       updateWakeButtonUI();
       return true;
@@ -58,7 +140,6 @@ window.App = (function () {
 
     try {
       wakeLockSentinel = await navigator.wakeLock.request("screen");
-      waitingGestureForWake = false;
       wakeLockSentinel.addEventListener("release", () => {
         wakeLockSentinel = null;
         updateWakeButtonUI();
@@ -66,22 +147,15 @@ window.App = (function () {
       updateWakeButtonUI();
       return true;
     } catch (err) {
-      // Nhiều trình duyệt điện thoại yêu cầu chạm màn hình 1 lần trước khi cấp Wake Lock
-      waitingGestureForWake = true;
       updateWakeButtonUI();
-      if (!silent) {
-        Utils.toast("Chạm vào màn hình để trình duyệt kích hoạt giữ sáng", "default");
-      }
+      if (!silent) Utils.toast("Chạm màn hình để bật giữ sáng", "default");
       return false;
     }
   }
 
   async function releaseWakeLock() {
-    waitingGestureForWake = false;
     if (wakeLockSentinel) {
-      try {
-        await wakeLockSentinel.release();
-      } catch (_) {}
+      try { await wakeLockSentinel.release(); } catch (_) {}
       wakeLockSentinel = null;
     }
     updateWakeButtonUI();
@@ -89,7 +163,7 @@ window.App = (function () {
 
   async function toggleWakeLock() {
     if (!wakeLockSupported) {
-      Utils.toast("Trình duyệt hiện tại chưa hỗ trợ giữ sáng màn hình (hãy mở bằng Chrome / Safari mới nhất)", "warning");
+      Utils.toast("Trình duyệt chưa hỗ trợ giữ sáng", "warning");
       return;
     }
     const s = Store.getSettings();
@@ -99,10 +173,10 @@ window.App = (function () {
 
     if (nextState) {
       const ok = await requestWakeLock(false);
-      if (ok) Utils.toast("☀️ Đã bật chế độ luôn sáng màn hình", "success");
+      if (ok) Utils.toast("☀️ Đã bật luôn sáng màn hình", "success");
     } else {
       await releaseWakeLock();
-      Utils.toast("🌙 Đã tắt chế độ giữ sáng màn hình", "default");
+      Utils.toast("🌙 Đã tắt giữ sáng màn hình", "default");
     }
     if (currentPage === "settings" && window.AppPages.settings) {
       window.AppPages.settings.render();
@@ -116,7 +190,6 @@ window.App = (function () {
       }
     });
 
-    // Tự động kích hoạt ngay khi người dùng chạm lần đầu nếu trình duyệt chặn tự bật lúc load
     const onFirstGesture = () => {
       if (Store.getSettings().keepScreenAwake !== false && (!wakeLockSentinel || wakeLockSentinel.released)) {
         requestWakeLock(true);
@@ -138,7 +211,6 @@ window.App = (function () {
 
     const page = window.AppPages[pageKey];
     document.getElementById("page-title").textContent = page.title || "";
-    document.getElementById("page-subtitle").textContent = page.subtitle || "";
     document.getElementById("topbar-actions").innerHTML = "";
 
     closeSidebar();
@@ -173,7 +245,7 @@ window.App = (function () {
     const s = Store.getSettings();
     const el = document.getElementById("sidebar-store-name");
     if (el) el.textContent = s.storeName || "Quán Ăn & Nước Uống";
-    document.title = `${s.storeName || "POS F&B"} - Quản lí bán hàng`;
+    document.title = s.storeName || "Bán Hàng F&B";
     if (s.keepScreenAwake !== false) {
       requestWakeLock(true);
     } else {
@@ -193,11 +265,7 @@ window.App = (function () {
   function startClock() {
     const el = document.getElementById("live-clock");
     const tick = () => {
-      if (el) {
-        const now = new Date();
-        el.textContent = Utils.formatDateTime(now.toISOString());
-      }
-      // Cập nhật thời gian ngồi của các bàn theo thời gian thực (cả máy chính & máy phụ)
+      if (el) el.textContent = Utils.formatDateTime(new Date().toISOString());
       if (window.P2P && window.P2P.isStaffMode && window.P2P.isStaffMode()) {
         window.P2P.refreshStaffTimers();
       } else if (currentPage === "pos" && window.AppPages.pos && window.AppPages.pos.refreshTableTimers) {
@@ -222,9 +290,10 @@ window.App = (function () {
     });
 
     const wakeBtn = document.getElementById("wake-lock-btn");
-    if (wakeBtn) {
-      wakeBtn.addEventListener("click", toggleWakeLock);
-    }
+    if (wakeBtn) wakeBtn.addEventListener("click", toggleWakeLock);
+
+    const installBtn = document.getElementById("install-app-btn");
+    if (installBtn) installBtn.addEventListener("click", triggerInstallApp);
   }
 
   function init() {
@@ -233,8 +302,8 @@ window.App = (function () {
     startClock();
     bindGlobalEvents();
     setupWakeLockLifecycle();
+    setupPWA();
 
-    // Nếu mở link quét từ mã QR (?join=MÃ_PHÒNG) -> vào thẳng Chế độ Máy phụ (chỉ xem bàn & order món)
     const params = new URLSearchParams(window.location.search);
     const joinCode = (params.get("join") || "").trim().toUpperCase();
     if (joinCode && window.P2P) {
@@ -244,7 +313,6 @@ window.App = (function () {
 
     navigate("pos");
 
-    // Tự động bật lại phát kết nối nếu Máy chính đang bật chế độ phát trước đó
     if (Store.getSettings().autoHostP2P && window.P2P) {
       window.P2P.startHost(true);
     }
@@ -260,6 +328,8 @@ window.App = (function () {
     applySettingsUI,
     updateLowStockBadge,
     updateWakeButtonUI,
+    updateInstallButtonsUI,
+    triggerInstallApp,
     requestWakeLock,
     releaseWakeLock,
     toggleWakeLock

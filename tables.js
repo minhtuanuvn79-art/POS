@@ -161,9 +161,6 @@ window.AppPages.tables = (function () {
     App.openModal({
       title: "⚡ Tạo nhanh hàng loạt bàn",
       body: `
-        <div class="text-muted" style="font-size:12.5px;margin-bottom:12px;">
-          Tạo nhiều bàn liên tiếp chỉ trong 1 lần (ví dụ: Bàn 1 đến Bàn 10).
-        </div>
         <form class="form-grid" onsubmit="return false;">
           <div class="form-group">
             <label class="form-label">Tiền tố tên bàn</label>
@@ -389,7 +386,6 @@ window.AppPages.tables = (function () {
         ? `<div class="empty-state">
             <div class="empty-icon">🪑</div>
             <div class="empty-title">Chưa thiết lập sơ đồ bàn</div>
-            <div class="empty-desc">Tạo danh sách bàn theo khu vực (Trong nhà, Ngoài trời...) để theo dõi thời gian khách ngồi và check món ngay tại trang Bán hàng.</div>
             <div class="toolbar-group" style="justify-content:center;">
               <button class="btn btn-primary" onclick="AppPages.tables.openBatchModal()">⚡ Tạo nhanh hàng loạt bàn</button>
               <button class="btn btn-outline" onclick="AppPages.tables.openTableModal()">+ Thêm từng bàn</button>
@@ -429,8 +425,7 @@ window.AppPages.tables = (function () {
   }
 
   return {
-    title: "Thiết lập sơ đồ bàn",
-    subtitle: "Tạo bàn, sắp xếp khu vực phục vụ để theo dõi thời gian ngồi & check món ở trang Bán hàng",
+    title: "Sơ đồ bàn",
     render,
     openAreaDropdown,
     closeAreaDropdown,

@@ -246,8 +246,7 @@ window.AppPages.categories = (function () {
       <div class="card" style="margin-bottom:14px;">
         <div class="card-header">
           <div>
-            <div class="card-title">${isMenu ? "🍜 Danh mục phân nhóm Thực đơn (hiển thị trên quầy Bán hàng)" : "📦 Nhóm phân loại Hàng hóa / Nguyên liệu trong Kho"}</div>
-            <div class="form-hint">Thêm, đổi tên, sắp xếp thứ tự hoặc gán nhanh nhiều ${isMenu ? "món ăn" : "hàng hóa"} vào nhóm.</div>
+            <div class="card-title">${isMenu ? "🍜 Danh mục Thực đơn" : "📦 Nhóm Hàng hóa"}</div>
           </div>
         </div>
         <div class="toolbar" style="margin-bottom:0;">
@@ -314,8 +313,7 @@ window.AppPages.categories = (function () {
   }
 
   return {
-    title: "Danh mục phân nhóm",
-    subtitle: "Quản lí danh mục thực đơn & phân nhóm hàng hóa trong kho",
+    title: "Danh mục",
     render,
     addCategory,
     renameCategory,

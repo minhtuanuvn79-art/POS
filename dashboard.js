@@ -84,7 +84,7 @@ window.AppPages.dashboard = (function () {
         </div>
         <div class="toolbar-group">
           <button class="btn btn-outline btn-sm" onclick="App.navigate('backup')">
-            📥 Backup Excel ${meta.lastBackupAt ? `(Gần nhất: ${Utils.formatDateTime(meta.lastBackupAt)})` : "(Chưa backup)"}
+            📥 Backup Excel
           </button>
           <button class="btn btn-primary btn-sm" onclick="App.navigate('pos')">🧾 Mở quầy bán hàng</button>
         </div>
@@ -183,8 +183,7 @@ window.AppPages.dashboard = (function () {
   }
 
   return {
-    title: "Trang quản lí",
-    subtitle: "Tổng quan doanh thu, lợi nhuận, món bán chạy & tình trạng kho",
+    title: "Quản lí",
     render,
     setRange(r) {
       state.range = r;

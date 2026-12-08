@@ -77,7 +77,7 @@ window.AppPages.inventory = (function () {
             <input id="inv-code" class="input" placeholder="Tự tạo nếu bỏ trống" value="${Utils.escapeHtml(item ? item.code : "")}" />
           </div>
           <div class="form-group">
-            <label class="form-label">Nhóm hàng (Gõ tìm nhanh hoặc tạo mới) <a href="javascript:void(0)" style="font-weight:500;color:var(--primary);margin-left:4px;" onclick="App.closeModal(); App.navigate('categories')">(Quản lí)</a></label>
+            <label class="form-label">Nhóm hàng <a href="javascript:void(0)" style="font-weight:500;color:var(--primary);margin-left:4px;" onclick="App.closeModal(); App.navigate('categories')">(+ Nhóm)</a></label>
             <div class="search-picker">
               <input id="inv-group" class="input" autocomplete="off" placeholder="🔍 Gõ tên nhóm hàng..." value="${Utils.escapeHtml(item ? (item.group || "") : (Store.getSettings().inventoryGroups[0] || ""))}"
                 onfocus="AppPages.inventory.openGroupDropdown()"
@@ -102,7 +102,6 @@ window.AppPages.inventory = (function () {
               <option value="gói"></option>
               <option value="thùng"></option>
             </datalist>
-            <div class="form-hint">Dùng <strong>kg / g</strong> hoặc <strong>lít / ml</strong> để tự động quy đổi khi trừ theo công thức món.</div>
           </div>
           <div class="form-group">
             <label class="form-label">Số lượng tồn hiện tại</label>
@@ -115,7 +114,6 @@ window.AppPages.inventory = (function () {
           <div class="form-group">
             <label class="form-label">Giá nhập trên 1 đơn vị lưu kho (VNĐ)</label>
             <input id="inv-price" type="number" min="0" step="500" class="input" placeholder="VD: 22000 / kg gạo" value="${item ? (item.importPrice || 0) : 0}" />
-            <div class="form-hint">Dùng để tự tính giá vốn món ăn theo gram / ml.</div>
           </div>
           <div class="form-group">
             <label class="form-label">Hạn sử dụng (tùy chọn)</label>
@@ -249,7 +247,6 @@ window.AppPages.inventory = (function () {
         ? `<div class="empty-state">
             <div class="empty-icon">📦</div>
             <div class="empty-title">Kho hàng đang trống</div>
-            <div class="empty-desc">Thêm nguyên liệu (vd: Gạo lưu theo kg, Dầu ăn lưu theo lít...) để gắn vào công thức món ăn và tự động trừ kho khi bán.</div>
             <button class="btn btn-primary" onclick="AppPages.inventory.openItemModal()">+ Thêm hàng hóa đầu tiên</button>
           </div>`
         : `<div class="card">
@@ -345,16 +342,15 @@ window.AppPages.inventory = (function () {
   function render() {
     document.getElementById("main-content").innerHTML = `
       <div class="pos-subtabs">
-        <button class="pos-subtab ${state.tab === "stock" ? "active" : ""}" onclick="AppPages.inventory.setTab('stock')">📦 Danh sách kho hàng</button>
-        <button class="pos-subtab ${state.tab === "logs" ? "active" : ""}" onclick="AppPages.inventory.setTab('logs')">📝 Lịch sử nhập / xuất / trừ kho</button>
+        <button class="pos-subtab ${state.tab === "stock" ? "active" : ""}" onclick="AppPages.inventory.setTab('stock')">📦 Kho hàng</button>
+        <button class="pos-subtab ${state.tab === "logs" ? "active" : ""}" onclick="AppPages.inventory.setTab('logs')">📝 Lịch sử kho</button>
       </div>
       ${state.tab === "stock" ? renderStockTab() : renderLogsTab()}
     `;
   }
 
   return {
-    title: "Hàng hóa & Kho hàng",
-    subtitle: "Theo dõi tồn kho nguyên liệu (kg, g, lít, ml...) & lịch sử tự trừ kho khi bán",
+    title: "Hàng hóa",
     render,
     openGroupDropdown,
     closeGroupDropdown,

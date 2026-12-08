@@ -142,9 +142,6 @@ window.AppPages.pos = (function () {
     App.openModal({
       title: `⇄ Chuyển / Gộp bàn: ${fromTable.name}`,
       body: `
-        <div class="text-muted" style="font-size:12.5px;margin-bottom:10px;">
-          Chọn bàn đích. Nếu bàn đích đang trống sẽ <strong>chuyển sang</strong>; nếu bàn đích đang có khách sẽ <strong>gộp chung món</strong>.
-        </div>
         <div class="form-group">
           <label class="form-label">Chọn bàn đích</label>
           <select id="move-target-table" class="select">
@@ -540,12 +537,11 @@ window.AppPages.pos = (function () {
         <div class="empty-state">
           <div class="empty-icon">🍽️</div>
           <div class="empty-title">Thực đơn đang trống</div>
-          <div class="empty-desc">Hệ thống không tạo sẵn hàng mẫu. Bạn hãy sang trang Thực đơn để tự thêm các món ăn và nước uống của quán nhé.</div>
           <button class="btn btn-primary" onclick="App.navigate('menu')">+ Thêm món vào thực đơn</button>
         </div>
       `
       : filtered.length === 0
-        ? `<div class="empty-state"><div class="empty-title">Không tìm thấy món phù hợp</div><div class="empty-desc">Lướt ngang để chuyển sang nhóm khác hoặc chọn danh mục "Tất cả".</div></div>`
+        ? `<div class="empty-state"><div class="empty-title">Không tìm thấy món</div></div>`
         : `<div class="pos-menu-grid ${animClass}">
             ${(() => {
               const inventory = Store.getInventory();
@@ -575,10 +571,7 @@ window.AppPages.pos = (function () {
           </div>`;
 
     const cartHtml = state.cart.length === 0
-      ? `<div class="text-center text-muted" style="padding:36px 12px;">
-           <div style="font-size:28px;margin-bottom:6px;">🛒</div>
-           Chưa có món nào trong đơn.<br/>Bấm vào món bên trái để thêm.
-         </div>`
+      ? `<div class="text-center text-muted" style="padding:24px 12px;">🛒 Giỏ hàng trống</div>`
       : state.cart.map((c, idx) => `
           <div class="cart-row ${c.served ? "cart-row-served" : ""}">
             <div class="cart-row-top">
@@ -621,7 +614,7 @@ window.AppPages.pos = (function () {
       `
       : `
         <div class="walkin-table-banner">
-          <span class="text-muted" style="font-size:12.5px;">🛍️ Đơn lẻ (không gắn bàn)</span>
+          <span class="text-muted" style="font-size:12.5px;">🛍️ Đơn lẻ</span>
           <button class="btn btn-soft btn-sm" onclick="AppPages.pos.setSubView('tables')">🪑 Chọn bàn</button>
         </div>
       `;
@@ -639,7 +632,7 @@ window.AppPages.pos = (function () {
                   `).join("")}
                 </select>
               </div>
-              <button class="btn btn-outline btn-sm" onclick="App.navigate('menu')">⚙️ Quản lí thực đơn</button>
+              <button class="btn btn-outline btn-sm" onclick="App.navigate('menu')">🍜 Thực đơn</button>
             </div>
 
             ${categories.length > 1 ? `
@@ -738,12 +731,6 @@ window.AppPages.pos = (function () {
               </div>
             ` : ""}
 
-            ${activeTable && state.cart.length ? `
-              <div style="font-size:11.5px;color:var(--success);margin-bottom:8px;text-align:center;">
-                ✓ Đơn của <strong>${Utils.escapeHtml(activeTable.name)}</strong> đã tự động lưu tạm. Bạn có thể chuyển sang bàn khác hoặc thanh toán ngay.
-              </div>
-            ` : ""}
-
             <button class="btn btn-primary btn-lg btn-block" onclick="AppPages.pos.checkout()" ${!state.cart.length ? "disabled" : ""}>
               ✓ Thanh toán ${activeTable ? `(${Utils.escapeHtml(activeTable.name)})` : ""}
             </button>
@@ -767,7 +754,6 @@ window.AppPages.pos = (function () {
         <div class="empty-state">
           <div class="empty-icon">🪑</div>
           <div class="empty-title">Chưa có sơ đồ bàn nào</div>
-          <div class="empty-desc">Hãy vào trang Thiết lập sơ đồ bàn để tạo các bàn cho quán. Sau khi tạo, bạn có thể theo dõi thời gian ngồi và check từng món đã lên ngay tại đây.</div>
           <button class="btn btn-primary" onclick="App.navigate('tables')">⚙️ Thiết lập sơ đồ bàn ngay</button>
         </div>
       `;
@@ -954,7 +940,7 @@ window.AppPages.pos = (function () {
                   ${diff === 0 ? "Khớp 100% (0đ)" : (diff > 0 ? `Dư +${Utils.formatMoney(diff)}` : `Thiếu ${Utils.formatMoney(diff)}`)}
                 </strong>
               </div>
-            ` : `<div class="text-muted" style="font-size:12px;">Nhập số tiền đếm thực tế trong két để tự động tính chênh lệch thừa/thiếu.</div>`}
+            ` : ""}
           </div>
         </div>
 
@@ -996,13 +982,13 @@ window.AppPages.pos = (function () {
       <div class="toolbar" style="margin-bottom:10px;">
         <div class="pos-subtabs" style="margin-bottom:0;">
           <button class="pos-subtab ${state.subView === "sell" ? "active" : ""}" onclick="AppPages.pos.setSubView('sell')">
-            🛒 Quầy bán hàng
+            🛒 Bán hàng
           </button>
           <button class="pos-subtab ${state.subView === "tables" ? "active" : ""}" onclick="AppPages.pos.setSubView('tables')">
-            🪑 Sơ đồ bàn <span class="badge ${busyTables > 0 ? "badge-warning" : "badge-neutral"}" style="margin-left:4px;">${busyTables}/${allTables.length}</span>
+            🪑 Bàn <span class="badge ${busyTables > 0 ? "badge-warning" : "badge-neutral"}" style="margin-left:3px;">${busyTables}/${allTables.length}</span>
           </button>
           <button class="pos-subtab ${state.subView === "eod" ? "active" : ""}" onclick="AppPages.pos.setSubView('eod')">
-            📊 Báo cáo cuối ngày <span class="badge badge-info" style="margin-left:4px;">${todayCount} đơn</span>
+            📊 Báo cáo <span class="badge badge-info" style="margin-left:3px;">${todayCount}</span>
           </button>
         </div>
       </div>
@@ -1015,8 +1001,7 @@ window.AppPages.pos = (function () {
   }
 
   return {
-    title: "Bán hàng, Sơ đồ bàn & Báo cáo ngày",
-    subtitle: "Lên đơn nhanh (lướt ngang đổi nhóm), theo dõi bàn ngồi & chốt sổ cuối ngày",
+    title: "Bán hàng",
     render,
     addToCart,
     updateQty,

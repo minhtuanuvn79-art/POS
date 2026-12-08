@@ -263,7 +263,6 @@ window.AppPages.stocktake = (function () {
         <div class="empty-state">
           <div class="empty-icon">📋</div>
           <div class="empty-title">Kho hàng đang trống</div>
-          <div class="empty-desc">Hãy thêm hàng hóa / nguyên liệu vào kho trước khi tiến hành kiểm kho.</div>
           <button class="btn btn-primary" onclick="App.navigate('inventory')">📦 Đi tới trang Hàng hóa</button>
         </div>
       `;
@@ -381,9 +380,7 @@ window.AppPages.stocktake = (function () {
         </div>
 
         <div class="toolbar" style="margin-top:16px;margin-bottom:0;padding-top:14px;border-top:1px solid var(--border);">
-          <div class="text-muted" style="font-size:12.5px;">
-            Chỉ những mặt hàng bạn <strong>đã nhập số thực tế</strong> mới được ghi vào biên bản và cân bằng kho.
-          </div>
+          <div></div>
           <div class="toolbar-group">
             <button class="btn btn-primary btn-lg" onclick="AppPages.stocktake.submitAudit()" ${!summary.counted ? "disabled" : ""}>✓ Hoàn thành & Cân bằng kho</button>
           </div>
@@ -399,7 +396,6 @@ window.AppPages.stocktake = (function () {
         ? `<div class="empty-state">
             <div class="empty-icon">🗂️</div>
             <div class="empty-title">Chưa có phiếu kiểm kho nào</div>
-            <div class="empty-desc">Sau khi cân bằng kho, toàn bộ biên bản kiểm kê sẽ lưu tại đây để đối soát về sau.</div>
             <button class="btn btn-primary" onclick="AppPages.stocktake.setTab('audit')">+ Bắt đầu kiểm kho</button>
           </div>`
         : `<div class="card">
@@ -449,8 +445,8 @@ window.AppPages.stocktake = (function () {
     const count = Store.getStocktakes().length;
     document.getElementById("main-content").innerHTML = `
       <div class="pos-subtabs">
-        <button class="pos-subtab ${state.tab === "audit" ? "active" : ""}" onclick="AppPages.stocktake.setTab('audit')">📋 Phiếu kiểm kho</button>
-        <button class="pos-subtab ${state.tab === "history" ? "active" : ""}" onclick="AppPages.stocktake.setTab('history')">🗂️ Lịch sử kiểm kho <span class="badge badge-neutral" style="margin-left:4px;">${count}</span></button>
+        <button class="pos-subtab ${state.tab === "audit" ? "active" : ""}" onclick="AppPages.stocktake.setTab('audit')">📋 Kiểm kho</button>
+        <button class="pos-subtab ${state.tab === "history" ? "active" : ""}" onclick="AppPages.stocktake.setTab('history')">🗂️ Lịch sử <span class="badge badge-neutral" style="margin-left:3px;">${count}</span></button>
       </div>
       ${state.tab === "audit" ? renderAuditTab() : renderHistoryTab()}
     `;
@@ -458,7 +454,6 @@ window.AppPages.stocktake = (function () {
 
   return {
     title: "Kiểm kho",
-    subtitle: "Đối chiếu tồn thực tế với tồn hệ thống, tính chênh lệch thất thoát & cân bằng kho",
     render,
     setActual,
     setRowNote,

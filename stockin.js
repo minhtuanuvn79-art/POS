@@ -334,7 +334,6 @@ window.AppPages.stockin = (function () {
         <div class="empty-state">
           <div class="empty-icon">🚚</div>
           <div class="empty-title">Kho chưa có danh sách hàng hóa</div>
-          <div class="empty-desc">Hãy tạo trước các mặt hàng / nguyên liệu ở trang Hàng hóa để lập phiếu nhập kho hàng loạt.</div>
           <button class="btn btn-primary" onclick="App.navigate('inventory')">📦 Sang trang Hàng hóa tạo mặt hàng</button>
         </div>
       `;
@@ -386,7 +385,7 @@ window.AppPages.stockin = (function () {
         </div>
 
         ${details.length === 0
-          ? `<div class="text-center text-muted" style="padding:36px 12px;">Chưa chọn hàng hóa nào. Bấm vào các nút gợi ý ở trên hoặc tìm tên/mã hàng để thêm vào phiếu nhập.</div>`
+          ? `<div class="text-center text-muted" style="padding:24px 12px;">Chưa chọn hàng hóa.</div>`
           : `<div class="table-wrap">
               <table class="data-table">
                 <thead>
@@ -483,7 +482,6 @@ window.AppPages.stockin = (function () {
         ? `<div class="empty-state">
             <div class="empty-icon">📋</div>
             <div class="empty-title">Chưa có phiếu nhập kho nào</div>
-            <div class="empty-desc">Lập phiếu nhập kho đầu tiên để cộng tồn nhiều mặt hàng cùng lúc và theo dõi chi phí nhập hàng.</div>
             <button class="btn btn-primary" onclick="AppPages.stockin.setTab('create')">+ Tạo phiếu nhập kho</button>
           </div>`
         : `<div class="card">
@@ -526,8 +524,8 @@ window.AppPages.stockin = (function () {
     const count = Store.getStockIns().length;
     document.getElementById("main-content").innerHTML = `
       <div class="pos-subtabs">
-        <button class="pos-subtab ${state.tab === "create" ? "active" : ""}" onclick="AppPages.stockin.setTab('create')">🚚 Tạo phiếu nhập kho</button>
-        <button class="pos-subtab ${state.tab === "history" ? "active" : ""}" onclick="AppPages.stockin.setTab('history')">📋 Lịch sử phiếu nhập <span class="badge badge-neutral" style="margin-left:4px;">${count}</span></button>
+        <button class="pos-subtab ${state.tab === "create" ? "active" : ""}" onclick="AppPages.stockin.setTab('create')">🚚 Tạo phiếu</button>
+        <button class="pos-subtab ${state.tab === "history" ? "active" : ""}" onclick="AppPages.stockin.setTab('history')">📋 Lịch sử <span class="badge badge-neutral" style="margin-left:3px;">${count}</span></button>
       </div>
       ${state.tab === "create" ? renderCreateTab() : renderHistoryTab()}
     `;
@@ -535,7 +533,6 @@ window.AppPages.stockin = (function () {
 
   return {
     title: "Nhập kho",
-    subtitle: "Lập phiếu nhập hàng hóa, quy đổi đơn vị kg/g & lít/ml, theo dõi chi phí nhập hàng",
     render,
     openPickDropdown,
     closePickDropdown,
