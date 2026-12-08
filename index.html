@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hệ Thống Bán Hàng & Quản Lí F&B</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Thư viện SheetJS dùng để xuất và nhập file Excel (.xlsx) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Thư viện PeerJS dùng cho kết nối trực tiếp máy-với-máy (P2P 0đ, không cần CSDL) -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Sidebar điều hướng -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo" id="brand-logo">🍽️</div>
+        <div class="brand-info">
+          <div class="brand-name" id="sidebar-store-name">Quán Ăn & Nước Uống</div>
+          <div class="brand-sub">POS & Quản lí cửa hàng</div>
+        </div>
+        <button class="icon-btn mobile-only" id="close-sidebar-btn" title="Đóng menu">✕</button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <button class="nav-item active" data-page="pos">
+          <span class="nav-icon">🧾</span>
+          <span class="nav-label">Bán hàng & Báo cáo ngày</span>
+        </button>
+        <button class="nav-item" data-page="dashboard">
+          <span class="nav-icon">📊</span>
+          <span class="nav-label">Trang quản lí</span>
+        </button>
+        <button class="nav-item" data-page="invoices">
+          <span class="nav-icon">🗂️</span>
+          <span class="nav-label">Hóa đơn</span>
+        </button>
+        <div class="nav-divider"></div>
+        <button class="nav-item" data-page="tables">
+          <span class="nav-icon">🪑</span>
+          <span class="nav-label">Thiết lập sơ đồ bàn</span>
+        </button>
+        <button class="nav-item" data-page="menu">
+          <span class="nav-icon">🍜</span>
+          <span class="nav-label">Thực đơn & Công thức</span>
+        </button>
+        <button class="nav-item" data-page="inventory">
+          <span class="nav-icon">📦</span>
+          <span class="nav-label">Hàng hóa / Kho</span>
+          <span class="nav-badge hidden" id="low-stock-badge">0</span>
+        </button>
+        <button class="nav-item" data-page="stockin">
+          <span class="nav-icon">🚚</span>
+          <span class="nav-label">Nhập kho</span>
+        </button>
+        <button class="nav-item" data-page="stocktake">
+          <span class="nav-icon">📋</span>
+          <span class="nav-label">Kiểm kho</span>
+        </button>
+        <button class="nav-item" data-page="categories">
+          <span class="nav-icon">🏷️</span>
+          <span class="nav-label">Danh mục phân nhóm</span>
+        </button>
+        <div class="nav-divider"></div>
+        <button class="nav-item" data-page="connect">
+          <span class="nav-icon">📡</span>
+          <span class="nav-label">Kết nối máy phụ</span>
+          <span class="nav-badge hidden" id="p2p-nav-badge" style="background:var(--success);">0</span>
+        </button>
+        <button class="nav-item" data-page="backup">
+          <span class="nav-icon">📥</span>
+          <span class="nav-label">Backup Excel</span>
+        </button>
+        <button class="nav-item" data-page="settings">
+          <span class="nav-icon">⚙️</span>
+          <span class="nav-label">Cài đặt</span>
+        </button>
+      </nav>
+
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- Khu vực nội dung chính -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" id="open-sidebar-btn" title="Mở menu">☰</button>
+          <div>
+            <h1 class="page-title" id="page-title">Bán hàng</h1>
+            <div class="page-subtitle" id="page-subtitle">Tạo đơn nhanh & theo dõi báo cáo cuối ngày</div>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button type="button" class="p2p-status-btn hidden" id="p2p-topbar-btn" title="Trạng thái phát kết nối máy phụ" onclick="App.navigate('connect')">📡 0 máy phụ</button>
+          <button type="button" class="wake-btn" id="wake-lock-btn" title="Bật/tắt chế độ luôn giữ sáng màn hình">☀️ Luôn sáng</button>
+          <div class="live-clock" id="live-clock"></div>
+          <div id="topbar-actions" class="topbar-actions"></div>
+        </div>
+      </header>
+
+      <main class="main-content" id="main-content">
+        <!-- Nội dung từng trang được render từ các file JS tương ứng -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Giao diện riêng cho Chế độ Máy phụ (Chỉ xem bàn, xem món trong bàn & gọi món) -->
+  <div id="staff-shell" class="staff-shell hidden"></div>
+
+  <!-- Khung Modal dùng chung -->
+  <div class="modal-overlay hidden" id="modal-overlay">
+    <div class="modal-box" id="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-title">Tiêu đề</h3>
+        <button class="icon-btn" id="modal-close-btn" title="Đóng">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Thông báo Toast -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Tất cả file JS nằm chung 1 thư mục gốc để đẩy thẳng lên GitHub dễ dàng -->
+  <script src="utils.js"></script>
+  <script src="storage.js"></script>
+  <script src="tables.js"></script>
+  <script src="pos.js"></script>
+  <script src="dashboard.js"></script>
+  <script src="invoices.js"></script>
+  <script src="menu.js"></script>
+  <script src="inventory.js"></script>
+  <script src="stockin.js"></script>
+  <script src="stocktake.js"></script>
+  <script src="categories.js"></script>
+  <script src="backup.js"></script>
+  <script src="settings.js"></script>
+  <script src="p2p.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
